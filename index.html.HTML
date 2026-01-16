@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>तिरंगा जीविका संकुल (Online Portal)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f0f2f5; font-family: 'Segoe UI', Arial, sans-serif; font-size: 13px; }
+        .clf-header { border: 3px solid #333; border-radius: 15px; overflow: hidden; margin-bottom: 20px; background: white; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .saffron { background-color: #FF9933 !important; color: white; padding: 15px; position: relative; }
+        .white { background-color: white !important; color: #000080; padding: 10px; border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; display: flex; align-items: center; justify-content: center; position: relative; }
+        .green { background-color: #128807 !important; color: white; padding: 10px; }
+        .ashoka-chakra { width: 45px; height: 45px; border: 2px solid #000080; border-radius: 50%; position: relative; margin: 0 20px; background-image: repeating-conic-gradient(#000080 0% 1%, transparent 1% 4.16%); animation: rotate 10s linear infinite; }
+        @keyframes rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .live-clock { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); text-align: right; font-size: 12px; background: rgba(0,0,0,0.1); padding: 5px 10px; border-radius: 8px; }
+        .main-card { background: white; border-radius: 15px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .nav-link { font-weight: bold; color: #555; cursor: pointer; }
+        .nav-pills .nav-link.active { background-color: #000080 !important; color: white !important; }
+        .member-img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1px solid #ddd; }
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 9999; text-align: center; padding-top: 200px; }
+        @media print { .no-print { display: none !important; } }
+    </style>
+</head>
+<body>
+
+<div id="loader" class="loading-overlay">
+    <div class="spinner-border text-primary"></div>
+    <div class="mt-2 fw-bold">डेटा ऑनलाइन भेजा जा रहा है, कृपया प्रतीक्षा करें...</div>
+</div>
+
+<div class="container py-3">
+    <div class="clf-header">
+        <div class="saffron">
+            <h2 class="m-0 fw-bold">तिरंगा जीविका संकुल स्तरीय समूह संघ</h2>
+            <h4 class="m-0">चन्दवार (Online System)</h4>
+            <div class="live-clock no-print">
+                <div id="date"></div>
+                <div id="time" class="fw-bold"></div>
+            </div>
+        </div>
+        <div class="white">
+            <div class="ashoka-chakra"></div>
+            <h3 class="m-0 fw-bold">धरती महिला जीविका ग्राम संगठन</h3>
+            <div class="ashoka-chakra"></div>
+        </div>
+        <div class="green">
+            <div class="row align-items-center">
+                <div class="col-4 text-start ps-4 fw-bold small">BK-HARI PRASAD DAS</div>
+                <div class="col-4 text-center"><h5 class="m-0 fw-bold">जीविका स्वयं सहायता समूह</h5></div>
+                <div class="col-4 text-end pe-4 fw-bold small">CM-RINKU DEVI</div>
+            </div>
+        </div>
+    </div>
+
+    <ul class="nav nav-pills nav-justified mb-4 no-print shadow-sm p-1 bg-white rounded-pill">
+        <li class="nav-item"><a class="nav-link active rounded-pill" onclick="showTab('add')">➕ सदस्य जोड़ें (Online)</a></li>
+        <li class="nav-item"><a class="nav-link rounded-pill" onclick="showTab('report')">🔍 मास्टर रिपोर्ट</a></li>
+        <li class="nav-item"><a class="nav-link rounded-pill" onclick="showTab('data')">💾 लिस्ट व बैकअप</a></li>
+    </ul>
+
+    <div id="tab-add" class="tab-content-item">
+        <div class="main-card shadow-sm">
+            <h5 class="fw-bold mb-4 text-center text-secondary border-bottom pb-2">नया सदस्य पंजीकरण</h5>
+            <div class="row g-3">
+                <div class="col-md-4"><label class="fw-bold">समूह का नाम:</label><input type="text" id="shgName" class="form-control"></div>
+                <div class="col-md-4"><label class="fw-bold">दीदी का नाम:</label><input type="text" id="memName" class="form-control"></div>
+                <div class="col-md-4"><label class="fw-bold">पति का नाम:</label><input type="text" id="fatherName" class="form-control"></div>
+                <div class="col-md-4">
+                    <label class="fw-bold">पद (Designation):</label>
+                    <select id="designation" class="form-select">
+                        <option value="सदस्य">सदस्य</option>
+                        <option value="अध्यक्ष">अध्यक्ष</option>
+                        <option value="सचिव">सचिव</option>
+                        <option value="कोषाध्यक्ष">कोषाध्यक्ष</option>
+                    </select>
+                </div>
+                <div class="col-md-4"><label class="fw-bold">आधार नंबर:</label><input type="number" id="aadhar" class="form-control"></div>
+                <div class="col-md-4"><label class="fw-bold">फोटो:</label><input type="file" id="photo" class="form-control" accept="image/*"></div>
+                <div class="col-12 mt-4">
+                    <button onclick="saveOnline()" class="btn btn-primary btn-lg w-100 fw-bold">क्लाउड पर सुरक्षित करें</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tab-data" class="tab-content-item no-print" style="display:none;">
+        <div class="main-card">
+            <h5 class="fw-bold mb-3 text-primary">स्थानीय डेटा (Offline List)</h5>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr class="table-dark"><th>फोटो</th><th>समूह</th><th>नाम (पद)</th><th>आधार</th><th>हटाएं</th></tr></thead>
+                    <tbody id="mTable"></tbody>
+                </table>
+            </div>
+            <button onclick="backup()" class="btn btn-outline-success w-100 mt-3">बैकअप डाउनलोड करें</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- यहाँ अपना Google Apps Script URL डालें ---
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz9wbCz2-Sa7v7fsU3srBPXN-bTrG8cDzGyXttw7RHG2z8WASy_MuFQvqi2rvwwHMEJdA/exec"; 
+
+    let db = JSON.parse(localStorage.getItem('clfdata_online')) || [];
+
+    function showTab(t) {
+        document.querySelectorAll('.tab-content-item').forEach(e => e.style.display='none');
+        document.querySelectorAll('.nav-link').forEach(e => e.classList.remove('active'));
+        document.getElementById('tab-'+t).style.display='block';
+        if(event) event.currentTarget.classList.add('active');
+        if(t==='data') renderList();
+    }
+
+    async function saveOnline() {
+        const s = document.getElementById('shgName').value;
+        const m = document.getElementById('memName').value;
+        const photoFile = document.getElementById('photo').files[0];
+        
+        if(!s || !m) return alert("नाम और समूह भरना अनिवार्य है!");
+        if(GOOGLE_SCRIPT_URL === "यहाँ_अपना_URL_डालें") return alert("कृपया पहले अपना Google Apps Script URL सेट करें!");
+
+        document.getElementById('loader').style.display = 'block';
+
+        let photoBase64 = "No Photo";
+        if(photoFile) {
+            photoBase64 = await new Promise(resolve => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.readAsDataURL(photoFile);
+            });
+        }
+
+        const payload = {
+            s: s,
+            m: m,
+            f: document.getElementById('fatherName').value,
+            des: document.getElementById('designation').value,
+            a: document.getElementById('aadhar').value,
+            img: photoBase64
+        };
+
+        // Google Sheet में भेजना
+        fetch(GOOGLE_SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors", // CORS इशू से बचने के लिए
+            body: JSON.stringify(payload),
+            headers: { "Content-Type": "application/json" }
+        })
+        .then(() => {
+            db.push(payload);
+            localStorage.setItem('clfdata_online', JSON.stringify(db));
+            alert("सफलता! डेटा ऑनलाइन Google Sheet में सुरक्षित कर दिया गया है।");
+            location.reload();
+        })
+        .catch(err => {
+            alert("त्रुटि: डेटा ऑनलाइन नहीं भेजा जा सका। चेक करें कि आपका इंटरनेट चल रहा है या नहीं।");
+        })
+        .finally(() => {
+            document.getElementById('loader').style.display = 'none';
+        });
+    }
+
+    function renderList() {
+        document.getElementById('mTable').innerHTML = db.map((x, i) => `
+            <tr>
+                <td><img src="${x.img}" class="member-img"></td>
+                <td>${x.s}</td>
+                <td><strong>${x.m}</strong><br><small class="badge bg-info text-dark">${x.des}</small></td>
+                <td>${x.a || '-'}</td>
+                <td><button class="btn btn-sm btn-danger" onclick="del(${i})">🗑</button></td>
+            </tr>`).join('');
+    }
+
+    function del(i) { if(confirm("हटाएं?")) { db.splice(i,1); localStorage.setItem('clfdata_online', JSON.stringify(db)); renderList(); } }
+    
+    function backup() {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], {type: "application/json"}));
+        a.download = "Tiranga_Cloud_Backup.json"; a.click();
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('date').innerText = now.toLocaleDateString('hi-IN');
+        document.getElementById('time').innerText = now.toLocaleTimeString('hi-IN');
+    }
+    setInterval(updateClock, 1000); updateClock();
+</script>
+</body>
+</html>
